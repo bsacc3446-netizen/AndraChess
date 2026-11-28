@@ -54,6 +54,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       margin-bottom: 14px;
       padding: 10px 16px;
       background: var(--panel);
@@ -62,7 +63,7 @@
     }
 
     .logo {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
       letter-spacing: 0.4px;
       display: flex;
@@ -72,6 +73,12 @@
 
     .logo span {
       color: var(--accent);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .main-layout {
@@ -93,7 +100,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      width: 100%;
     }
 
     .player-bar {
@@ -107,19 +115,34 @@
       border-radius: 8px;
       border: 1px solid var(--border);
       font-weight: 600;
+      gap: 8px;
+    }
+
+    .player-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
     }
 
     .player-info {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
+    }
+
+    .captured-row {
+      font-size: 0.85rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+      min-height: 18px;
     }
 
     .elo-badge {
       background: var(--panel-dark);
       color: var(--accent);
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 5px;
@@ -133,6 +156,7 @@
       font-variant-numeric: tabular-nums;
       font-size: 1.05rem;
       border: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     .timer.active {
@@ -161,7 +185,6 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: clamp(28px, 7.5vw, 52px);
       cursor: pointer;
     }
 
@@ -187,10 +210,11 @@
 
     .coord-rank, .coord-file {
       position: absolute;
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       font-weight: 700;
       pointer-events: none;
       opacity: 0.85;
+      z-index: 2;
     }
 
     .coord-rank {
@@ -213,27 +237,21 @@
       color: var(--light-sq);
     }
 
-    .piece {
-      line-height: 1;
+    .piece-svg {
+      width: 82%;
+      height: 82%;
       pointer-events: none;
+      z-index: 1;
       filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
-    }
-
-    .piece.white {
-      color: #ffffff;
-      text-shadow: 0 0 2px #000, 0 1px 2px #000;
-    }
-
-    .piece.black {
-      color: #181818;
     }
 
     .dot {
       width: 28%;
       height: 28%;
       border-radius: 50%;
-      background: rgba(0, 0, 0, 0.24);
+      background: rgba(0, 0, 0, 0.25);
       pointer-events: none;
+      z-index: 2;
     }
 
     .capture-ring {
@@ -241,8 +259,9 @@
       width: 84%;
       height: 84%;
       border-radius: 50%;
-      border: 4px solid rgba(0, 0, 0, 0.26);
+      border: 4px solid rgba(0, 0, 0, 0.28);
       pointer-events: none;
+      z-index: 2;
     }
 
     .sidebar {
@@ -252,18 +271,18 @@
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 12px;
     }
 
     .status-box {
       background: var(--panel-dark);
-      padding: 12px;
+      padding: 11px;
       border-radius: 8px;
       text-align: center;
       font-weight: 700;
       color: var(--accent);
       border: 1px solid var(--border);
-      font-size: 0.96rem;
+      font-size: 0.95rem;
     }
 
     .control-group {
@@ -279,10 +298,10 @@
     }
 
     select, button {
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 7px;
       border: none;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -322,7 +341,7 @@
       background: var(--panel-dark);
       border: 1px solid var(--border);
       border-radius: 8px;
-      height: 175px;
+      height: 165px;
       overflow-y: auto;
       padding: 10px;
       font-size: 0.88rem;
@@ -344,30 +363,39 @@
 <body>
   <header>
     <div class="logo">♟️ <span>Andra</span>Chess</div>
-    <select id="themeSelect" aria-label="Board Theme">
-      <option value="green">Green Board</option>
-      <option value="blue">Ice Blue Board</option>
-      <option value="wood">Classic Wood</option>
-    </select>
+    <div class="header-controls">
+      <button class="btn-secondary" id="soundBtn" title="Toggle Sound">🔊</button>
+      <select id="themeSelect" aria-label="Board Theme">
+        <option value="green">Green</option>
+        <option value="blue">Blue</option>
+        <option value="wood">Wood</option>
+      </select>
+    </div>
   </header>
 
   <div class="main-layout">
     <div class="board-section">
       <div class="player-bar">
-        <div class="player-info">
-          <span id="topName">🤖 Milo (Beginner)</span>
-          <span class="elo-badge" id="topElo">400</span>
+        <div class="player-left">
+          <div class="player-info">
+            <span id="topName">🤖 Luka (Club)</span>
+            <span class="elo-badge" id="topElo">1200 Elo</span>
+          </div>
+          <div class="captured-row" id="topCaptured"></div>
         </div>
-        <div class="timer" id="blackTimer">05:00</div>
+        <div class="timer" id="topTimer">05:00</div>
       </div>
 
       <div class="board" id="board"></div>
 
       <div class="player-bar">
-        <div class="player-info">
-          <span id="bottomName">🧑 You (White)</span>
+        <div class="player-left">
+          <div class="player-info">
+            <span id="bottomName">🧑 You</span>
+          </div>
+          <div class="captured-row" id="bottomCaptured"></div>
         </div>
-        <div class="timer active" id="whiteTimer">05:00</div>
+        <div class="timer active" id="bottomTimer">05:00</div>
       </div>
     </div>
 
@@ -384,6 +412,14 @@
           <option value="2000">🤖 Viktor — 2000 Elo (Strong)</option>
           <option value="2400">🤖 Grandmaster Bot — 2400+ Elo</option>
           <option value="pvp">👥 2 Players (Pass & Play)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="sideSelect">Play As</label>
+        <select id="sideSelect">
+          <option value="w" selected>White (First Move)</option>
+          <option value="b">Black (Flipped Board)</option>
         </select>
       </div>
 
@@ -414,30 +450,81 @@
     const statusEl = document.getElementById("status");
     const moveHistoryEl = document.getElementById("moveHistory");
     const modeSelect = document.getElementById("modeSelect");
+    const sideSelect = document.getElementById("sideSelect");
     const timeSelect = document.getElementById("timeSelect");
     const themeSelect = document.getElementById("themeSelect");
-    const whiteTimerEl = document.getElementById("whiteTimer");
-    const blackTimerEl = document.getElementById("blackTimer");
+    const soundBtn = document.getElementById("soundBtn");
+    const topTimerEl = document.getElementById("topTimer");
+    const bottomTimerEl = document.getElementById("bottomTimer");
     const topNameEl = document.getElementById("topName");
+    const bottomNameEl = document.getElementById("bottomName");
     const topEloEl = document.getElementById("topElo");
+    const topCapturedEl = document.getElementById("topCaptured");
+    const bottomCapturedEl = document.getElementById("bottomCaptured");
 
-    const PIECES = {
-      wP: "♙", wR: "♖", wN: "♘", wB: "♗", wQ: "♕", wK: "♔",
-      bP: "♟", bR: "♜", bN: "♞", bB: "♝", bQ: "♛", bK: "♚"
-    };
+    const CAPTURE_GLYPHS = { p: "♟", n: "♞", b: "♝", r: "♜", q: "♛" };
+
+    function getPieceSVG(color, type) {
+      const fill = color === "w" ? "#ffffff" : "#222222";
+      const stroke = color === "w" ? "#1b1b1b" : "#0a0a0a";
+      const detail = color === "w" ? "#1b1b1b" : "#dcdcdc";
+      const sw = "2.4";
+
+      const shapes = {
+        p: `
+          <circle cx="22.5" cy="14" r="6.5" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+          <path d="M15 24c0-3 3.3-4.5 7.5-4.5s7.5 1.5 7.5 4.5c0 2.2-1.8 3.8-4 4.5l4.5 8.5H12l4.5-8.5c-2.2-.7-4-2.3-4-4.5z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+          <rect x="9.5" y="37" width="26" height="4.5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+        `,
+        r: `
+          <path d="M12 10h4v4h4v-4h5v4h4v-4h4v7l-3.5 3.5v16.5h-18V20.5L12 17v-7z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+          <line x1="14" y1="21" x2="31" y2="21" stroke="${detail}" stroke-width="1.6"/>
+          <rect x="9.5" y="37" width="26" height="4.5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+        `,
+        n: `
+          <path d="M13 37c1-8 3-13 8-17l-3-2 4-8c4 1 9 4 11 10 2 5 0 11-3 15l1 4H13z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+          <circle cx="24" cy="14.5" r="1.7" fill="${detail}"/>
+          <path d="M19 23c2.5-1 5-1 7 0" fill="none" stroke="${detail}" stroke-width="1.5" stroke-linecap="round"/>
+          <rect x="9.5" y="37" width="26" height="4.5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+        `,
+        b: `
+          <circle cx="22.5" cy="9.5" r="2.8" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+          <path d="M22.5 13c-5.5 4-8 8.5-7 14 .7 3.8 3.5 6.5 7 10 3.5-3.5 6.3-6.2 7-10 1-5.5-1.5-10-7-14z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+          <line x1="19" y1="22" x2="26" y2="22" stroke="${detail}" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="22.5" y1="18.5" x2="22.5" y2="25.5" stroke="${detail}" stroke-width="1.8" stroke-linecap="round"/>
+          <rect x="9.5" y="37" width="26" height="4.5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+        `,
+        q: `
+          <circle cx="9" cy="14" r="2.3" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <circle cx="15.5" cy="11" r="2.3" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <circle cx="22.5" cy="9.5" r="2.4" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <circle cx="29.5" cy="11" r="2.3" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <circle cx="36" cy="14" r="2.3" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <path d="M10 16.5l4.5 20.5h16l4.5-20.5-6.5 7-6-11-6 11-6.5-7z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+          <rect x="11.5" y="37" width="22" height="4.5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+        `,
+        k: `
+          <line x1="22.5" y1="6.5" x2="22.5" y2="14.5" stroke="${stroke}" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="18.8" y1="10.2" x2="26.2" y2="10.2" stroke="${stroke}" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M16 21c-2.5-1.5-4.5-1-5.5 1.5-1 2.5.5 5.5 3.5 6.5l1.5 8h14l1.5-8c3-1 4.5-4 3.5-6.5-1-2.5-3-3-5.5-1.5l-4-6-4 6z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+          <rect x="11.5" y="37" width="22" height="4.5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+        `
+      };
+
+      return `<svg class="piece-svg" viewBox="0 0 45 45" aria-hidden="true">${shapes[type]}</svg>`;
+    }
 
     const BOTS = {
-      "400":  { name: "🤖 Milo (Beginner)",    elo: "400",   depth: 1, blunderRate: 0.55, noise: 180 },
-      "800":  { name: "🤖 Sara (Casual)",      elo: "800",   depth: 1, blunderRate: 0.30, noise: 95 },
-      "1200": { name: "🤖 Luka (Club)",        elo: "1200",  depth: 2, blunderRate: 0.14, noise: 45 },
-      "1600": { name: "🤖 Elena (Tactical)",   elo: "1600",  depth: 2, blunderRate: 0.05, noise: 20 },
-      "2000": { name: "🤖 Viktor (Strong)",    elo: "2000",  depth: 3, blunderRate: 0.01, noise: 8 },
-      "2400": { name: "🤖 Grandmaster Bot",    elo: "2400+", depth: 3, blunderRate: 0.00, noise: 0 }
+      "400":  { name: "🤖 Milo (Beginner)",  elo: "400 Elo",   depth: 1, blunderRate: 0.55, noise: 180 },
+      "800":  { name: "🤖 Sara (Casual)",    elo: "800 Elo",   depth: 1, blunderRate: 0.30, noise: 95 },
+      "1200": { name: "🤖 Luka (Club)",      elo: "1200 Elo",  depth: 2, blunderRate: 0.14, noise: 45 },
+      "1600": { name: "🤖 Elena (Tactical)", elo: "1600 Elo",  depth: 2, blunderRate: 0.05, noise: 20 },
+      "2000": { name: "🤖 Viktor (Strong)",  elo: "2000 Elo",  depth: 3, blunderRate: 0.01, noise: 8 },
+      "2400": { name: "🤖 Grandmaster Bot",  elo: "2400+ Elo", depth: 3, blunderRate: 0.00, noise: 0 }
     };
 
     const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
 
-    // Piece-square tables (from White's perspective, mirrored for Black)
     const PST = {
       p: [
         [ 0,  0,  0,  0,  0,  0,  0,  0],
@@ -510,6 +597,45 @@
     let gameStarted = false;
     let botThinking = false;
     let timeOutWinner = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(freq, duration = 0.08, type = "triangle") {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function playMoveSound(moveObj) {
+      if (game.in_checkmate()) {
+        playTone(220, 0.25, "sawtooth");
+      } else if (game.in_check()) {
+        playTone(660, 0.14, "square");
+      } else if (moveObj && moveObj.captured) {
+        playTone(340, 0.1, "sawtooth");
+      } else {
+        playTone(520, 0.07, "triangle");
+      }
+    }
+
+    function getHumanColor() {
+      return sideSelect.value;
+    }
+
+    function getBotColor() {
+      return sideSelect.value === "w" ? "b" : "w";
+    }
 
     function formatTime(sec) {
       const m = Math.floor(sec / 60).toString().padStart(2, "0");
@@ -518,11 +644,49 @@
     }
 
     function updateTimersDisplay() {
-      whiteTimerEl.textContent = formatTime(whiteTime);
-      blackTimerEl.textContent = formatTime(blackTime);
+      const flipped = getHumanColor() === "b" && modeSelect.value !== "pvp";
+      const topIsBlack = !flipped;
+
+      topTimerEl.textContent = formatTime(topIsBlack ? blackTime : whiteTime);
+      bottomTimerEl.textContent = formatTime(topIsBlack ? whiteTime : blackTime);
+
       const ended = game.game_over() || Boolean(timeOutWinner);
-      whiteTimerEl.classList.toggle("active", game.turn() === "w" && !ended);
-      blackTimerEl.classList.toggle("active", game.turn() === "b" && !ended);
+      const topTurn = topIsBlack ? game.turn() === "b" : game.turn() === "w";
+      const bottomTurn = !topTurn;
+
+      topTimerEl.classList.toggle("active", topTurn && !ended);
+      bottomTimerEl.classList.toggle("active", bottomTurn && !ended);
+    }
+
+    function updateCapturedPieces() {
+      const startCounts = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+      const currentCounts = {
+        w: { p: 0, n: 0, b: 0, r: 0, q: 0 },
+        b: { p: 0, n: 0, b: 0, r: 0, q: 0 }
+      };
+
+      for (const row of game.board()) {
+        for (const sq of row) {
+          if (sq && sq.type !== "k") {
+            currentCounts[sq.color][sq.type]++;
+          }
+        }
+      }
+
+      const lostByWhite = [];
+      const lostByBlack = [];
+      for (const t of ["q", "r", "b", "n", "p"]) {
+        for (let i = 0; i < startCounts[t] - currentCounts.w[t]; i++) {
+          lostByWhite.push(CAPTURE_GLYPHS[t]);
+        }
+        for (let i = 0; i < startCounts[t] - currentCounts.b[t]; i++) {
+          lostByBlack.push(CAPTURE_GLYPHS[t]);
+        }
+      }
+
+      const flipped = getHumanColor() === "b" && modeSelect.value !== "pvp";
+      topCapturedEl.textContent = flipped ? lostByWhite.join("") : lostByBlack.join("");
+      bottomCapturedEl.textContent = flipped ? lostByBlack.join("") : lostByWhite.join("");
     }
 
     function startClock() {
@@ -557,10 +721,14 @@
       boardEl.innerHTML = "";
       const boardState = game.board();
       const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
+      const flipped = getHumanColor() === "b" && modeSelect.value !== "pvp";
 
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
+      for (let vr = 0; vr < 8; vr++) {
+        for (let vc = 0; vc < 8; vc++) {
+          const r = flipped ? 7 - vr : vr;
+          const c = flipped ? 7 - vc : vc;
           const sqName = files[c] + (8 - r);
+
           const sqEl = document.createElement("div");
           sqEl.className = "square " + ((r + c) % 2 === 0 ? "light" : "dark");
 
@@ -569,14 +737,14 @@
             sqEl.classList.add("last-move");
           }
 
-          if (c === 0) {
+          if (vc === 0) {
             const rankLbl = document.createElement("span");
             rankLbl.className = "coord-rank";
             rankLbl.textContent = 8 - r;
             sqEl.appendChild(rankLbl);
           }
 
-          if (r === 7) {
+          if (vr === 7) {
             const fileLbl = document.createElement("span");
             fileLbl.className = "coord-file";
             fileLbl.textContent = files[c];
@@ -588,10 +756,7 @@
             if (piece.type === "k" && piece.color === game.turn() && game.in_check()) {
               sqEl.classList.add("in-check");
             }
-            const pEl = document.createElement("span");
-            pEl.className = "piece " + (piece.color === "w" ? "white" : "black");
-            pEl.textContent = PIECES[piece.color + piece.type.toUpperCase()];
-            sqEl.appendChild(pEl);
+            sqEl.innerHTML += getPieceSVG(piece.color, piece.type);
           }
 
           if (legalTargets.includes(sqName)) {
@@ -607,11 +772,12 @@
       updateStatus();
       renderMoves();
       updateTimersDisplay();
+      updateCapturedPieces();
     }
 
     function handleSquareClick(sq) {
       if (game.game_over() || timeOutWinner || botThinking) return;
-      if (modeSelect.value !== "pvp" && game.turn() === "b") return;
+      if (modeSelect.value !== "pvp" && game.turn() !== getHumanColor()) return;
 
       if (selectedSquare) {
         const move = game.move({ from: selectedSquare, to: sq, promotion: "q" });
@@ -623,12 +789,11 @@
           lastMove = move;
           selectedSquare = null;
           legalTargets = [];
+          playMoveSound(move);
           renderBoard();
 
-          if (!game.game_over() && modeSelect.value !== "pvp") {
-            botThinking = true;
-            statusEl.textContent = `${BOTS[modeSelect.value].name} is thinking...`;
-            setTimeout(makeBotMove, 280);
+          if (!game.game_over() && modeSelect.value !== "pvp" && game.turn() === getBotColor()) {
+            triggerBotTurn();
           }
           return;
         }
@@ -643,6 +808,12 @@
         legalTargets = [];
       }
       renderBoard();
+    }
+
+    function triggerBotTurn() {
+      botThinking = true;
+      statusEl.textContent = `${BOTS[modeSelect.value].name} is thinking...`;
+      setTimeout(makeBotMove, 280);
     }
 
     function evaluateBoard() {
@@ -673,7 +844,6 @@
       }
 
       const moves = game.moves({ verbose: true });
-      // Order captures first for faster alpha-beta pruning
       moves.sort((a, b) => (b.captured ? 1 : 0) - (a.captured ? 1 : 0));
 
       if (isMaximizing) {
@@ -708,20 +878,22 @@
         return;
       }
 
+      const botColor = getBotColor();
       const bot = BOTS[modeSelect.value] || BOTS["1200"];
       let chosen = moves[Math.floor(Math.random() * moves.length)];
 
       if (Math.random() >= bot.blunderRate) {
-        let bestScore = Infinity;
         moves.sort((a, b) => (b.captured ? 1 : 0) - (a.captured ? 1 : 0));
+        let bestScore = botColor === "b" ? Infinity : -Infinity;
 
         for (const m of moves) {
           game.move(m);
-          let score = minimax(bot.depth - 1, -Infinity, Infinity, true);
+          const maximizingNext = game.turn() === "w";
+          let score = minimax(bot.depth - 1, -Infinity, Infinity, maximizingNext);
           score += (Math.random() - 0.5) * bot.noise;
           game.undo();
 
-          if (score < bestScore) {
+          if (botColor === "b" ? score < bestScore : score > bestScore) {
             bestScore = score;
             chosen = m;
           }
@@ -731,6 +903,7 @@
       const executed = game.move(chosen);
       lastMove = executed;
       botThinking = false;
+      playMoveSound(executed);
       renderBoard();
     }
 
@@ -777,20 +950,31 @@
       whiteTime = parseInt(timeSelect.value, 10);
       blackTime = parseInt(timeSelect.value, 10);
 
+      const human = getHumanColor();
       if (modeSelect.value === "pvp") {
         topNameEl.textContent = "🧑 Player 2 (Black)";
+        bottomNameEl.textContent = "🧑 Player 1 (White)";
         topEloEl.style.display = "none";
       } else {
         const bot = BOTS[modeSelect.value];
         topNameEl.textContent = bot.name;
-        topEloEl.textContent = `${bot.elo} Elo`;
+        topEloEl.textContent = bot.elo;
         topEloEl.style.display = "inline-block";
+        bottomNameEl.textContent = human === "w" ? "🧑 You (White)" : "🧑 You (Black)";
       }
+
       renderBoard();
+
+      if (modeSelect.value !== "pvp" && human === "b") {
+        gameStarted = true;
+        startClock();
+        triggerBotTurn();
+      }
     }
 
     document.getElementById("newGameBtn").addEventListener("click", resetGame);
     modeSelect.addEventListener("change", resetGame);
+    sideSelect.addEventListener("change", resetGame);
     timeSelect.addEventListener("change", resetGame);
 
     document.getElementById("undoBtn").addEventListener("click", () => {
@@ -806,6 +990,11 @@
 
     themeSelect.addEventListener("change", (e) => {
       document.body.className = e.target.value === "green" ? "" : `theme-${e.target.value}`;
+    });
+
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
     });
 
     resetGame();
